@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Notificações - Euroville Condomínio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .filters {
+            background-color: #f0f4f8;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 150px;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .advertencia { color: #f39c12; }
+        .multa1 { color: #e74c3c; }
+        .multa2 { color: #c0392b; }
+        .multa3 { color: #a93226; }
+        .multa4 { color: #922b21; }
+        .multa5 { color: #7b241c; }
+        
+        .table-container {
+            overflow-x: auto;
+            padding: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        
+        th {
+            background-color: #2c3e50;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+        
+        td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #e8f4fd;
+        }
+        
+        .has-advertencia {
+            background-color: #fff3cd;
+        }
+        
+        .has-multa {
+            background-color: #f8d7da;
+        }
+        
+        .quadra-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background-color: #3498db;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .advertencia-badge {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .multa-badge {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .empty-cell {
+            color: #bbb;
+            font-style: italic;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #f0f4f8;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #ddd;
+        }
+        
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CONTROLE DE NOTIFICAÇÃO - EUROVILLE CONDOMÍNIO</h1>
+            <p>Gestão de Advertências e Multas</p>
+        </header>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label for="filter-quadra">Filtrar por Quadra:</label>
+                <select id="filter-quadra">
+                    <option value="todas">Todas as Quadras</option>
+                    <option value="1">Quadra 1</option>
+                    <option value="3">Quadra 3</option>
+                    <option value="4">Quadra 4</option>
+                    <option value="5">Quadra 5</option>
+                    <option value="6">Quadra 6</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="filter-status">Filtrar por Status:</label>
+                <select id="filter-status">
+                    <option value="todos">Todos os Status</option>
+                    <option value="advertencia">Com Advertência</option>
+                    <option value="multa">Com Multa</option>
+                    <option value="sem">Sem Notificação</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="search">Buscar Proprietário:</label>
+                <input type="text" id="search" placeholder="Digite o nome...">
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div>Total de Lotes</div>
+                <div class="stat-value" id="total-lotes">200</div>
+            </div>
+            
+            <div class="stat-card">
+                <div>Com Advertência</div>
+                <div class="stat-value advertencia" id="total-advertencias">0</div>
+            </div>
+            
+            <div class="stat-card">
+                <div>Com 1ª Multa</div>
+                <div class="stat-value multa1" id="total-multa1">0</div>
+            </div>
+            
+            <div class="stat-card">
+                <div>Com 2ª Multa</div>
+                <div class="stat-value multa2" id="total-multa2">0</div>
+            </div>
+            
+            <div class="stat-card">
+                <div>Com 3ª Multa</div>
+                <div class="stat-value multa3" id="total-multa3">0</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="notifications-table">
+                <thead>
+                    <tr>
+                        <th>Lote</th>
+                        <th>Quadra</th>
+                        <th>Proprietário(a)</th>
+                        <th>Advertência</th>
+                        <th>Data</th>
+                        <th>1ª Multa</th>
+                        <th>Data</th>
+                        <th>2ª Multa</th>
+                        <th>Data</th>
+                        <th>3ª Multa</th>
+                        <th>Data</th>
+                        <th>4ª Multa</th>
+                        <th>Data</th>
+                        <th>5ª Multa</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                
+                </tbody>
+            </table>
+        </div>
+        
+        <footer>
+            <p>Euroville Condomínio - Sistema de Controle de Notificações</p>
+            <p>Atualizado em: <span id="current-date"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        
+        const dadosPlanilha = [
+            { lote: 1, quadra: 1, proprietario: "", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 2, quadra: 1, proprietario: "", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 3, quadra: 1, proprietario: "", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 4, quadra: 1, proprietario: "", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 5, quadra: 1, proprietario: "", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            
+            { lote: 78, quadra: 3, proprietario: "MAURICIO LISBOA TEIXEIRA", advertencia: "X", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 79, quadra: 3, proprietario: "DAVI ROBEIRO DA COSTA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 80, quadra: 3, proprietario: "INES ROSIANE FERNANDES SOEIRO", advertencia: "X", dataAdvertencia: "2024-03-11", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 81, quadra: 3, proprietario: "VITOR FREITAS SALGADO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 82, quadra: 3, proprietario: "ANTONIO CARLOS DA SILVA E SOUZA", advertencia: "X", dataAdvertencia: "2023-03-28", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 83, quadra: 3, proprietario: "ANDREA DAMASCENO BENIGNO FIGUEIREDO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 84, quadra: 3, proprietario: "TIAGO DA SILVA BARROS", advertencia: "X", dataAdvertencia: "2025-06-30", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 85, quadra: 3, proprietario: "LIMA CONSTRUÇÕES E ENGENHARIA LTDA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 86, quadra: 3, proprietario: "PAUL SHAFT DA COSTA LOPES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 87, quadra: 3, proprietario: "ANDRE DE SOUZA LISBOA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 88, quadra: 3, proprietario: "ERIVALDO MORAES LOBO", advertencia: "X", dataAdvertencia: "2023-10-06", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 89, quadra: 3, proprietario: "JACKELINE FIGUEIRA DA SILVA", advertencia: "X", dataAdvertencia: "06/06/2023 - 12/12/2023", multa1: "X", dataMulta1: "2023-06-23", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 90, quadra: 3, proprietario: "ELTON JHONES DE SOUZA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 91, quadra: 3, proprietario: "ELTON JHONES DE SOUZA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 92, quadra: 3, proprietario: "ERICA MIRANDA SANCHES AIRES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 93, quadra: 3, proprietario: "RV COSNTRUTORA E INCORPORADORA", advertencia: "X", dataAdvertencia: "12/12/2023 - 10/04/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 94, quadra: 3, proprietario: "DANIEL DE MOURA MESQUITA", advertencia: "X", dataAdvertencia: "2025-06-30", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 95, quadra: 3, proprietario: "FABIO AUGUSTO DO VALE HABER", advertencia: "X", dataAdvertencia: "2023-02-14", multa1: "X", dataMulta1: "2023-04-11", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 96, quadra: 4, proprietario: "ANTONIO ILIO SILVA MORAES", advertencia: "X", dataAdvertencia: "2023-09-03", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 97, quadra: 4, proprietario: "YURI CESAR SILVA FURRIEL", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 98, quadra: 4, proprietario: "PAIXAO DE JESUS COSTA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 99, quadra: 4, proprietario: "MOISES TAVARES MORAES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 100, quadra: 4, proprietario: "MARIA ENI DE JESUS CASTRO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 101, quadra: 4, proprietario: "RODRIGO DUARTE ABRAHAO", advertencia: "X", dataAdvertencia: "2024-05-16", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 102, quadra: 4, proprietario: "BENEDITO PINTO DA SILVA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 103, quadra: 4, proprietario: "RENATO LEAL DA PAIXAO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 104, quadra: 4, proprietario: "F P MATOS FABRICA DE ARTEFATOS E SERV. DE MADEIRA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 105, quadra: 4, proprietario: "AUREA REGINA MORAIS SARAIVA", advertencia: "X", dataAdvertencia: "2023-06-06", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 106, quadra: 4, proprietario: "CATARINA LEHTINEN DE CARVALHO", advertencia: "X", dataAdvertencia: "2023-12-12", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 107, quadra: 4, proprietario: "MARCIA DA SILVA ROLIM", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 108, quadra: 4, proprietario: "ANA PAULA MENDONÇA DE OLIVEIRA", advertencia: "X", dataAdvertencia: "2023-12-26", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 109, quadra: 4, proprietario: "JOAO MARCIO DA CONCEIÇAO BELEM ANDRADE NORONHA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 110, quadra: 4, proprietario: "JOAO MARCIO DA CONCEIÇAO BELEM ANDRADE NORONHA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 111, quadra: 4, proprietario: "ELIAS FERNANDO MALHEIROS DA COSTA JUNIOR", advertencia: "X", dataAdvertencia: "2023-12-12", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 112, quadra: 4, proprietario: "TAYNA LUCENA SILVA MODESTO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 113, quadra: 4, proprietario: "TAYNA LUCENA SILVA MODESTO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 114, quadra: 4, proprietario: "DANILO STEPHANE DE OLIVEIRA VERAS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 115, quadra: 4, proprietario: "DANILO STEPHANE DE OLIVEIRA VERAS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 116, quadra: 4, proprietario: "THIAGO DE ARAUJO FERREIRA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 117, quadra: 4, proprietario: "FABIO LUIZ PEREIRA PANTOJA", advertencia: "X", dataAdvertencia: "17/02/2025 -17/02/2025", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 118, quadra: 4, proprietario: "SUZIANNY CRISTINA ARIMATEA SANTOS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 119, quadra: 4, proprietario: "JOSILEIA SILVA DA ROCHA SETO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 120, quadra: 4, proprietario: "LEIDIANE SOUZA SAMPAIO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 121, quadra: 4, proprietario: "JOSE MACHADO BARROS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 122, quadra: 4, proprietario: "DEUSALINA DA SILVA CASCAES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 123, quadra: 4, proprietario: "MAITE DOS SANTOS FEITOSA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 124, quadra: 4, proprietario: "ANA CLAUDIA AMARAL E SILVA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 125, quadra: 4, proprietario: "ANDREIA CONCEIÇÃO ALVES DOS SANTOS", advertencia: "X", dataAdvertencia: "06/06/2023", multa1: "X", dataMulta1: "2024-05-29", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 126, quadra: 4, proprietario: "MICHEL NUNES REIS", advertencia: "X", dataAdvertencia: "06/06/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 127, quadra: 4, proprietario: "REGINA SUELI BECKMAN MONTEIRO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 128, quadra: 4, proprietario: "JOSIANE BENEDITO VILARINO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 129, quadra: 4, proprietario: "WALDOMAURO FERREIRA DE MELO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 130, quadra: 4, proprietario: "ROMULO CEZAR AMARAL SOARES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 131, quadra: 4, proprietario: "RAIMUNDO PEREIRA DOS SANTOS", advertencia: "X/X", dataAdvertencia: "11/10/2023 - 20/12/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 132, quadra: 4, proprietario: "JAMYSON DA SILVA MATOSO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 133, quadra: 4, proprietario: "THYAGO GUERREIRO ALMEIDA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 134, quadra: 4, proprietario: "DANILO STEPHANE DE OLIVEIRA VERAS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 135, quadra: 5, proprietario: "LUCILIA CAMARAO DE FARIAS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 136, quadra: 5, proprietario: "DENISON CORREA RIBEIRO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 137, quadra: 5, proprietario: "TASSIA CAMILA DE SOUZA PINHEIRO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 138, quadra: 5, proprietario: "WILKER SIDERLEY GOMES E SILVA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 139, quadra: 5, proprietario: "ROBERTO BASILE", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 140, quadra: 5, proprietario: "GLAUBER ROBERTO DOS PASSOS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 141, quadra: 5, proprietario: "CLAUDIO LOPES PINEZE", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 142, quadra: 5, proprietario: "MARLON TAVARES FERREIRA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 143, quadra: 5, proprietario: "DANIEL SMITH BEZERRA PASTANA", advertencia: "X", dataAdvertencia: "19/05/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 144, quadra: 5, proprietario: "ROSANGELA AMARAL E SILVA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 145, quadra: 5, proprietario: "RENATA KELLY DANTAS CASCAES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 146, quadra: 5, proprietario: "RUTH RAFAELA REIS DE OLIVEIRA NASCIMENTO/ANTONIO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 147, quadra: 5, proprietario: "SIMONE DO SOCORRE MACIEL PALHETA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 148, quadra: 5, proprietario: "MANOEL JOSE PANDOLFO RAMOS/MARIA DE LOURDES", advertencia: "X", dataAdvertencia: "02/10/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 149, quadra: 5, proprietario: "ANDRE LUIZ SILVA DA SILVA/NOEBIA NASCIMENTO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 150, quadra: 5, proprietario: "MARCO JOSE DE OLIVEIRA/SOLANGE DE JESUS DIAS", advertencia: "X", dataAdvertencia: "10/02/2025", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 151, quadra: 5, proprietario: "MARCO ANTONIO DA SILVA SUSSUARANA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 152, quadra: 5, proprietario: "JOSE REGINALDO MACHADO LIMA", advertencia: "X", dataAdvertencia: "27/02/2023", multa1: "X", dataMulta1: "05/07/2025", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 153, quadra: 5, proprietario: "FRANCISCO JUNIOR TAVARES PINTO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 154, quadra: 5, proprietario: "ALLAN MICHEL ALVARENGA BARBOSA JUNIOR", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 155, quadra: 5, proprietario: "VALERIA ARAUJO BARROS", advertencia: "X", dataAdvertencia: "22/12/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 156, quadra: 5, proprietario: "RAMON SANTOS DO NASCIMENTO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 157, quadra: 5, proprietario: "BELARDIM BERTON LOPES ARAUJO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 158, quadra: 5, proprietario: "WELKA KELLY DE MORAIS MOREIRA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 159, quadra: 5, proprietario: "WENDELL WANGER SODRE DE MORAIS", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 160, quadra: 5, proprietario: "WELTON WAGNER SODRE DE MORAIS", advertencia: "X", dataAdvertencia: "12/12/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 161, quadra: 5, proprietario: "ANDRE AZEVEDO SANTOS PORTO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 162, quadra: 5, proprietario: "HUGO SANCHES DE LIMA", advertencia: "X", dataAdvertencia: "20/12/2023", multa1: "X", dataMulta1: "14/04/2024", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 163, quadra: 5, proprietario: "SAMUEL SILVA IBRAHIM SENA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 164, quadra: 5, proprietario: "AGAILDO MORAES MOREIRA NUNES", advertencia: "X", dataAdvertencia: "26/12/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 165, quadra: 5, proprietario: "CARLOS ANDRE SANTOS GOMES/AURIDEIA DA SILVA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 166, quadra: 5, proprietario: "ADELSON CAMPELO MEDEIROS", advertencia: "X", dataAdvertencia: "23/03/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 167, quadra: 5, proprietario: "RAQUEL DA FROTA NUNES/DIRCEU CORDEIRO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 168, quadra: 5, proprietario: "ADELSON FIRMO DA SILVA BITENCOURT JUNIOR", advertencia: "X", dataAdvertencia: "31/05/2023", multa1: "X", dataMulta1: "22/07/2024", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 169, quadra: 5, proprietario: "LIVING PANAMA EMPREENDIMENTOS IMOBILIARIOS LTDA", advertencia: "X", dataAdvertencia: "12/12/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 170, quadra: 6, proprietario: "PATRICIA DO SOCORRO PINTO SANTANA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 171, quadra: 6, proprietario: "EUROVILLE EMPREENDIMENTOS IMOBILIARIOS LTDA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 172, quadra: 6, proprietario: "LIVING PANAMA EMPREENDIMENTOS IMOBILIARIOS LTDA", advertencia: "X", dataAdvertencia: "13/01/2025", multa1: "X", dataMulta1: "16/07/2025", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 173, quadra: 6, proprietario: "G A BARBOSA LTDA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 174, quadra: 6, proprietario: "EUROVILLE EMPREENDIMENTOS IMOBILIARIOS LTDA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 175, quadra: 6, proprietario: "MANUELLA DAS FURTADO BELEM", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 176, quadra: 6, proprietario: "RECAPAGEM CANIDE LIMITADA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 177, quadra: 6, proprietario: "SABRINE DE SOUZA RODRIGUES FRAZÃO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 178, quadra: 6, proprietario: "FELIPE CORREA AIRES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 179, quadra: 6, proprietario: "HELBER CARLOS DE SOUZA DA SILVA", advertencia: "X", dataAdvertencia: "31/05/2023 - 12/12/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 180, quadra: 6, proprietario: "GILSON CLAY MODESTO DE CAMPOS", advertencia: "X", dataAdvertencia: "31/05/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 181, quadra: 6, proprietario: "REBECA SALDANHA FONSECA", advertencia: "X", dataAdvertencia: "31/05/2023 - 12/12/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 182, quadra: 6, proprietario: "SEBASTIÃO RODRIGUES DE SENA JUNIOR", advertencia: "X", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 183, quadra: 6, proprietario: "ELINALDO OLIVEIRA DE SAILVA", advertencia: "X", dataAdvertencia: "31/05/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 184, quadra: 6, proprietario: "KELLY CRISTINA LEITE DA SILVA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 185, quadra: 6, proprietario: "LIVING PANAMA EMPREENDIMENTOS IMOBIALIRIOS LTDA", advertencia: "X", dataAdvertencia: "24/03/2023", multa1: "X", dataMulta1: "20/06/2025", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 186, quadra: 6, proprietario: "KARLA RAFAELA SANTANA RODRIGUES", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 187, quadra: 6, proprietario: "PERCIO MANOEL RIBEIRO FERREIRA", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 188, quadra: 6, proprietario: "ROBERTO WASHINGTON LEAL MELEM", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 189, quadra: 6, proprietario: "FABIANO LOURENÇO FURTADO", advertencia: "X", dataAdvertencia: "05/07/2025", multa1: "X", dataMulta1: "02/09/2025", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 190, quadra: 6, proprietario: "ELIANE LIMA ANDRADE/ARNALDO MOSCOSO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 191, quadra: 6, proprietario: "COMPANHIA DE SAUDE DO ESTADO DO PATA LTDA", advertencia: "X", dataAdvertencia: "12/12/2023", multa1: "X", dataMulta1: "20/06/2024", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 192, quadra: 6, proprietario: "ANA CARLA/EDILSON FRANKLIN", advertencia: "X", dataAdvertencia: "06/04/2023", multa1: "X", dataMulta1: "22/10/2025", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 193, quadra: 6, proprietario: "DANIEL SMITH BEZERRA PASTANA", advertencia: "X", dataAdvertencia: "22/07/2025", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 194, quadra: 6, proprietario: "TAIS PATRICIA CORREA CONCEICAO", advertencia: "X", dataAdvertencia: "20/01/2025", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 195, quadra: 6, proprietario: "TAIS PATRICIA CORREA CONCEICAO", advertencia: "", dataAdvertencia: "", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 196, quadra: 6, proprietario: "JOLIELSON RIBEIRO VIEGAS", advertencia: "X", dataAdvertencia: "07/06/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 197, quadra: 6, proprietario: "DANIEL MAGALHÃES VIEGAS JUNIOR", advertencia: "X", dataAdvertencia: "27/03/2024", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 198, quadra: 6, proprietario: "BRUNO/EWERTON & PAULA", advertencia: "X", dataAdvertencia: "01/03/2023", multa1: "X", dataMulta1: "16/05/2024", multa2: "X", dataMulta2: "19/02/2025", multa3: "X", dataMulta3: "02/07/2025", multa4: "X", dataMulta4: "05/05/2025", multa5: "X", dataMulta5: "26/05/2025" },
+            { lote: 199, quadra: 6, proprietario: "ANDERSON POMPEU DE SALES", advertencia: "X", dataAdvertencia: "29/05/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" },
+            { lote: 200, quadra: 6, proprietario: "RECAPAGEM CANIDE LIMITADA", advertencia: "X", dataAdvertencia: "28/03/2023", multa1: "", dataMulta1: "", multa2: "", dataMulta2: "", multa3: "", dataMulta3: "", multa4: "", dataMulta4: "", multa5: "", dataMulta5: "" }
+        ];
+
+        // Função para formatar a data
+        function formatarData(data) {
+            if (!data) return '';
+            
+            // Se já está no formato dd/mm/yyyy, retorna como está
+            if (data.includes('/')) return data;
+            
+            // Se está no formato yyyy-mm-dd, converte para dd/mm/yyyy
+            const partes = data.split('-');
+            if (partes.length === 3) {
+                return `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+            
+            return data;
+        }
+
+        // Função para verificar se um lote tem advertência
+        function temAdvertencia(lote) {
+            return lote.advertencia === 'X';
+        }
+
+        // Função para verificar se um lote tem multa
+        function temMulta(lote) {
+            return lote.multa1 === 'X' || lote.multa2 === 'X' || lote.multa3 === 'X' || 
+                   lote.multa4 === 'X' || lote.multa5 === 'X';
+        }
+
+        // Função para contar quantas multas um lote tem
+        function contarMultas(lote) {
+            let count = 0;
+            if (lote.multa1 === 'X') count++;
+            if (lote.multa2 === 'X') count++;
+            if (lote.multa3 === 'X') count++;
+            if (lote.multa4 === 'X') count++;
+            if (lote.multa5 === 'X') count++;
+            return count;
+        }
+
+        // Função para renderizar a tabela
+        function renderizarTabela(dados) {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            
+            dados.forEach(lote => {
+                const tr = document.createElement('tr');
+                
+                // Adiciona classe baseada no status
+                if (temAdvertencia(lote) && !temMulta(lote)) {
+                    tr.classList.add('has-advertencia');
+                } else if (temMulta(lote)) {
+                    tr.classList.add('has-multa');
+                }
+                
+                tr.innerHTML = `
+                    <td>${lote.lote}</td>
+                    <td><span class="quadra-badge">Q${lote.quadra}</span></td>
+                    <td>${lote.proprietario || '<span class="empty-cell">Não informado</span>'}</td>
+                    <td>${lote.advertencia === 'X' ? '<span class="status-badge advertencia-badge">X</span>' : ''}</td>
+                    <td>${formatarData(lote.dataAdvertencia)}</td>
+                    <td>${lote.multa1 === 'X' ? '<span class="status-badge multa-badge">X</span>' : ''}</td>
+                    <td>${formatarData(lote.dataMulta1)}</td>
+                    <td>${lote.multa2 === 'X' ? '<span class="status-badge multa-badge">X</span>' : ''}</td>
+                    <td>${formatarData(lote.dataMulta2)}</td>
+                    <td>${lote.multa3 === 'X' ? '<span class="status-badge multa-badge">X</span>' : ''}</td>
+                    <td>${formatarData(lote.dataMulta3)}</td>
+                    <td>${lote.multa4 === 'X' ? '<span class="status-badge multa-badge">X</span>' : ''}</td>
+                    <td>${formatarData(lote.dataMulta4)}</td>
+                    <td>${lote.multa5 === 'X' ? '<span class="status-badge multa-badge">X</span>' : ''}</td>
+                    <td>${formatarData(lote.dataMulta5)}</td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Função para atualizar as estatísticas
+        function atualizarEstatisticas(dados) {
+            const totalLotes = dados.length;
+            const totalAdvertencias = dados.filter(temAdvertencia).length;
+            
+            const multasPorNivel = [0, 0, 0, 0, 0];
+            dados.forEach(lote => {
+                const numMultas = contarMultas(lote);
+                if (numMultas > 0 && numMultas <= 5) {
+                    multasPorNivel[numMultas - 1]++;
+                }
+            });
+            
+            document.getElementById('total-lotes').textContent = totalLotes;
+            document.getElementById('total-advertencias').textContent = totalAdvertencias;
+            document.getElementById('total-multa1').textContent = multasPorNivel[0];
+            document.getElementById('total-multa2').textContent = multasPorNivel[1];
+            document.getElementById('total-multa3').textContent = multasPorNivel[2];
+        }
+
+        // Função para aplicar filtros
+        function aplicarFiltros() {
+            const quadraFiltro = document.getElementById('filter-quadra').value;
+            const statusFiltro = document.getElementById('filter-status').value;
+            const busca = document.getElementById('search').value.toLowerCase();
+            
+            let dadosFiltrados = dadosPlanilha;
+            
+            // Filtro por quadra
+            if (quadraFiltro !== 'todas') {
+                dadosFiltrados = dadosFiltrados.filter(lote => lote.quadra.toString() === quadraFiltro);
+            }
+            
+            // Filtro por status
+            if (statusFiltro !== 'todos') {
+                if (statusFiltro === 'advertencia') {
+                    dadosFiltrados = dadosFiltrados.filter(lote => temAdvertencia(lote) && !temMulta(lote));
+                } else if (statusFiltro === 'multa') {
+                    dadosFiltrados = dadosFiltrados.filter(temMulta);
+                } else if (statusFiltro === 'sem') {
+                    dadosFiltrados = dadosFiltrados.filter(lote => !temAdvertencia(lote) && !temMulta(lote));
+                }
+            }
+            
+            // Filtro por busca
+            if (busca) {
+                dadosFiltrados = dadosFiltrados.filter(lote => 
+                    lote.proprietario.toLowerCase().includes(busca)
+                );
+            }
+            
+            renderizarTabela(dadosFiltrados);
+            atualizarEstatisticas(dadosFiltrados);
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Renderizar a tabela inicialmente
+            renderizarTabela(dadosPlanilha);
+            atualizarEstatisticas(dadosPlanilha);
+            
+            // Configurar data atual
+            const dataAtual = new Date();
+            document.getElementById('current-date').textContent = dataAtual.toLocaleDateString('pt-BR');
+            
+            // Configurar eventos dos filtros
+            document.getElementById('filter-quadra').addEventListener('change', aplicarFiltros);
+            document.getElementById('filter-status').addEventListener('change', aplicarFiltros);
+            document.getElementById('search').addEventListener('input', aplicarFiltros);
+        });
+    </script>
+</body>
+</html>
